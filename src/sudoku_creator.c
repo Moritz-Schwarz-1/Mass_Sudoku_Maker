@@ -34,9 +34,6 @@ int main(int argc, char *argv[]) {
         int conflicts[3] = {}; // Keep track of conflicting arguments
 
         for (int arguments = 1; arguments < argc; arguments++) {
-            //printf(">%s<",argv[arguments]);
-
-
             // Reading argv[]
 
             if (!strcmp( argv[arguments], "--append" ) ) {
@@ -51,6 +48,7 @@ int main(int argc, char *argv[]) {
 
             else if (!strcmp( argv[arguments], "--help") || !strcmp( argv[arguments], "-h")) {
                 printf("\nSyntax: ./sudoku_creator [Flags,...]\n"
+                       "If no flags are given, the program will ask the user for the desired parameters (like difficulty and amount) using terminal inputs.\n"
                        "\nFlags:\n"
                        "if sudokus.txt already exists, specify ONE of:\n"
                        "--append : append sudokus.txt.\n"
@@ -61,7 +59,7 @@ int main(int argc, char *argv[]) {
                        "\n"
                        "--no-numbering : Disables the #XX after the sudokus in sudokus.txt, which stores the difficulty of a sudoku.\n"
                        "\n"
-                       "--help or -h : prints all Flags\n"
+                       "--help or -h : lists all Flags\n"
                        "");
                 return 0;
             }
@@ -141,6 +139,7 @@ int main(int argc, char *argv[]) {
             while (ch != 'y' && ch != 'Y' && ch != 'n' && ch != 'N');
 
             if (ch == 'n' || ch == 'N') {
+                printf("File access denied, terminating program.\n");
                 return 1;
             }
         }
