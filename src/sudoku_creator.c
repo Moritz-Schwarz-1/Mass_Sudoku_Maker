@@ -32,20 +32,20 @@ int main(int argc, char *argv[]) {
     int print_mode = 0; // 0 = Oneline, 1 = Block
 
     if (argc > 1) {
-        //enum conflicts {APPEND, REPLACE, MAX_DIFF, AMOUNT, NO_NUMBERING, ONELINE, BLOCK};
-        int conflicts[4] = {}; // Keep track of conflicting arguments
+        enum conflicts {APPEND, REPLACE, MAX_DIFF, AMOUNT, NO_NUMBERING, ONELINE, BLOCK};
+        int conflicts[7] = {}; // Keep track of conflicting arguments
 
         for (int arguments = 1; arguments < argc; arguments++) {
             // Reading argv[]
 
             if (!strcmp( argv[arguments], "--append" ) ) {
                 fp = fopen("sudokus.txt","a");
-                conflicts[0]++;
+                conflicts[APPEND]++;
             }
 
             else if (!strcmp( argv[arguments], "--replace")) {
                 fp = fopen("sudokus.txt","w");
-                conflicts[0]++;
+                conflicts[REPLACE]++;
             }
 
             else if (!strcmp( argv[arguments], "--help") || !strcmp( argv[arguments], "-h")) {
@@ -73,7 +73,8 @@ int main(int argc, char *argv[]) {
                     printf("ERROR: \"--set-max-diff didnt get a parameter\"\n");
                     return 3;
                 }
-                conflicts[1]++;
+
+                conflicts[MAX_DIFF]++;
 
                 difficulty = atoi(argv[arguments]);
                 if (difficulty > 81) {
@@ -89,7 +90,7 @@ int main(int argc, char *argv[]) {
                     printf("ERROR: \"--set-amount didnt get a parameter\"\n");
                     return 3;
                 }
-                conflicts[2]++;
+                conflicts[AMOUNT]++;
 
                 sudokus_amount = atoi(argv[arguments]);
                 if (sudokus_amount == 0) {
@@ -103,12 +104,12 @@ int main(int argc, char *argv[]) {
             }
 
             else if (!strcmp( argv[arguments], "--oneline")) {
-                conflicts[3]++;
+                conflicts[ONELINE]++;
                 print_mode = 0;
             }
 
             else if (!strcmp (argv[arguments], "--block")) {
-                conflicts[3]++;
+                conflicts[BLOCK]++;
                 print_mode = 1;
             }
 
@@ -120,36 +121,38 @@ int main(int argc, char *argv[]) {
 
         // Check if conflict
 
-        if (conflicts[0] > 1) {
+        if (conflicts[APPEND] > 1 && conflicts[REPLACE > 1]) {
             printf("ERROR: got contradicting arguments \"--replace\" and \"--append\"\n");
             return 3;
         }
-        if (conflicts[1] > 1) {
+        if (conflicts[MAX_DIFF] > 1) {
             printf("ERROR: got contradicting parameters for \"--set-max-diff\"\n");
             return 3;
         }
-        if (conflicts[2] > 1) {
+        if (conflicts[AMOUNT] > 1) {
             printf("ERROR: got contradicting parameters for \"-set-amount\"\n");
             return 3;
         }
 
-        if (fp != NULL && conflicts[0] == 0) {
+        if (fp != NULL && conflicts[APPEND] == 0 && conflicts[REPLACE == 0]) {
             printf("\nERROR: sudokus.txt already exists. use \"--append\" or \"--replace\" to specify what to do!\n");
             return 3;
-        }
-
-        if (fp == NULL && conflicts[0] == 0) {
-            fp = fopen("sudokus.txt","w");
         }
 
         if (conflicts[3] > 1) {
             printf("\nERROR: got contradicting parameters \"--block\" and \"--oneline\". Please use only ONE of these\n");
             return 3;
         }
+
+        // Conflict check ends here
+
+        if (fp == NULL && conflicts[REPLACE] == 0) {
+            fp = fopen("sudokus.txt","w"); // Create sudokus.txt if it doesn't exist
+        }
+
     }
 
-
-    else {
+    else { // User prompting in terminal for parameters
         if (fp != NULL) {
             char ch;
             printf("sudokus.txt already exists in this directory. The creator will write content into this file. Is this ok? [y/n]? ");
@@ -176,6 +179,8 @@ int main(int argc, char *argv[]) {
             printf("Invalid input! Please Enter a valid Number: ");
             while (getchar() != '\n');  //Flushing buffer
         }
+
+
     }
 
     // Startup code ends here
