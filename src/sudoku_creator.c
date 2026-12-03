@@ -22,6 +22,9 @@ int *create_sudoku(int difficulty);
 int failed_hole_numbers[81] = {0}; //TODO Make nicer
 int holes_created = 0;
 
+#define BLOCK_PRINTING 1
+#define LINE_PRINTING 0
+
 int main(int argc, char *argv[]) {
 
     FILE* fp;
@@ -29,7 +32,7 @@ int main(int argc, char *argv[]) {
     unsigned int sudokus_amount = 50;
     unsigned int difficulty = 81;
     int numbering = 1; // determines whether #XX follows sudokus
-    int print_mode = 0; // 0 = Oneline, 1 = Block
+    int print_mode = LINE_PRINTING;
 
     if (argc > 1) {
         enum conflicts {APPEND, REPLACE, MAX_DIFF, AMOUNT, NO_NUMBERING, ONELINE, BLOCK};
@@ -105,12 +108,12 @@ int main(int argc, char *argv[]) {
 
             else if (!strcmp( argv[arguments], "--oneline")) {
                 conflicts[ONELINE]++;
-                print_mode = 0;
+                print_mode = LINE_PRINTING;
             }
 
             else if (!strcmp (argv[arguments], "--block")) {
                 conflicts[BLOCK]++;
-                print_mode = 1;
+                print_mode = BLOCK_PRINTING;
             }
 
             else {
@@ -121,7 +124,7 @@ int main(int argc, char *argv[]) {
 
         // Check if conflict
 
-        if (conflicts[APPEND] > 1 && conflicts[REPLACE > 1]) {
+        if (conflicts[APPEND] > 0 && conflicts[REPLACE] > 0) {
             printf("ERROR: got contradicting arguments \"--replace\" and \"--append\"\n");
             return 3;
         }
@@ -139,8 +142,8 @@ int main(int argc, char *argv[]) {
             return 3;
         }
 
-        if (conflicts[3] > 1) {
-            printf("\nERROR: got contradicting parameters \"--block\" and \"--oneline\". Please use only ONE of these\n");
+        if (conflicts[BLOCK] > 0 && conflicts[ONELINE] > 0) {
+            printf("\nERROR: got contradicting parameters \"--block\" and \"--oneline\". Please use only ONE of these.\n");
             return 3;
         }
 
@@ -180,6 +183,18 @@ int main(int argc, char *argv[]) {
             while (getchar() != '\n');  //Flushing buffer
         }
 
+        printf("\nHow should the sudokus be printed? In a 9x9 Block or in one Line? [b/o]? ");
+        char ch;
+        do
+            ch = getchar();
+        while (ch != 'b' && ch != 'B' && ch != 'l' && ch != 'L');
+
+        if (ch == 'b' || ch == 'B') {
+            print_mode = BLOCK_PRINTING;
+        }
+        else if (ch == 'l' || ch == 'L') {
+            print_mode = LINE_PRINTING;
+        }
 
     }
 
@@ -215,7 +230,7 @@ int main(int argc, char *argv[]) {
                 return 2;
             }
 
-            if (print_mode == 0) {
+            if (print_mode == LINE_PRINTING) {
                 for (int j = 0; j < 81; j++) {
                     fprintf(fp,"%d",sudoku[j]);
                 }
@@ -225,9 +240,11 @@ int main(int argc, char *argv[]) {
                 fprintf(fp,"\n");
             }
 
-            else if (print_mode == 1) {
-                fprintf(fp,"\n");
-                fprintf(fp," #%d",holes_created);
+            else if (print_mode == BLOCK_PRINTING) {
+                if (numbering == 1) {
+                    fprintf(fp,"\n");
+                    fprintf(fp," #%d",holes_created);
+                }
                 print_sudoku(sudoku,fp);
                 fprintf(fp,"_____________________________________");
             }
