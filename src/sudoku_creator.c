@@ -4,6 +4,8 @@
 #include <string.h>
 
 #define PROGRESSBAR_WIDTH 25 // Amount of characters printed in a progressbar
+#define BLOCK_PRINTING 1
+#define LINE_PRINTING 0
 
 int solve_sudoku(int sudoku[81], int square_index);
 
@@ -22,8 +24,7 @@ int *create_sudoku(int difficulty);
 int failed_hole_numbers[81] = {0}; //TODO Make nicer
 int holes_created = 0;
 
-#define BLOCK_PRINTING 1
-#define LINE_PRINTING 0
+#
 
 int main(int argc, char *argv[]) {
 
@@ -80,12 +81,16 @@ int main(int argc, char *argv[]) {
                 conflicts[MAX_DIFF]++;
 
                 difficulty = atoi(argv[arguments]);
+                if ( (int) difficulty < 0) {
+                    printf("ERROR: got invalid value for \"--set-max-diff\"\n");
+                    return 3;
+                }
                 if (difficulty > 81) {
                     printf("WARNING: got difficulty > 81, truncating it down to 81\n");
                     difficulty = 81;
                 }
                 if (difficulty == 0)
-                    printf("WARNING: got difficulty == 0, if this is not wanted, specify a parameter!\n");
+                    printf("WARNING: got difficulty == 0 (creating solved sudokus), if this is not wanted, specify a parameter!\n");
             }
 
             else if (!strcmp( argv[arguments], "--set-amount") ) {
@@ -96,7 +101,7 @@ int main(int argc, char *argv[]) {
                 conflicts[AMOUNT]++;
 
                 sudokus_amount = atoi(argv[arguments]);
-                if (sudokus_amount == 0) {
+                if ((int) sudokus_amount <= 0) {
                     printf("ERROR: got invalid value for \"--set-amount\"\n");
                     return 3;
                 }
