@@ -13,7 +13,7 @@ int count_solutions(int sudoku[81], int square_index);
 
 int validate(int sudoku[], int square_index);
 
-void print_sudoku(int sudoku[81]);
+void print_sudoku(int sudoku[81], FILE* fp);
 
 void print_sudoku_oneline(int sudoku[81]);
 
@@ -29,9 +29,11 @@ int main(int argc, char *argv[]) {
     unsigned int sudokus_amount = 50;
     unsigned int difficulty = 81;
     int numbering = 1; // determines whether #XX follows sudokus
+    int print_mode = 0; // 0 = Oneline, 1 = Block
 
     if (argc > 1) {
-        int conflicts[3] = {}; // Keep track of conflicting arguments
+        //enum conflicts {APPEND, REPLACE, MAX_DIFF, AMOUNT, NO_NUMBERING, ONELINE, BLOCK};
+        int conflicts[4] = {}; // Keep track of conflicting arguments
 
         for (int arguments = 1; arguments < argc; arguments++) {
             // Reading argv[]
@@ -58,6 +60,8 @@ int main(int argc, char *argv[]) {
                        "--set-amount [VALUE] : sets how many sudokus should be created. Accepts nonnegative integers. (Default: 50)\n"
                        "\n"
                        "--no-numbering : Disables the #XX after the sudokus in sudokus.txt, which stores the difficulty of a sudoku.\n"
+                       "--oneline : prints sudokus in one line\n"
+                       "--block : prints sudokus in a 9x9 grid\n"
                        "\n"
                        "--help or -h : lists all Flags\n"
                        "");
@@ -98,6 +102,16 @@ int main(int argc, char *argv[]) {
                 numbering = 0;
             }
 
+            else if (!strcmp( argv[arguments], "--oneline")) {
+                conflicts[3]++;
+                print_mode = 0;
+            }
+
+            else if (!strcmp (argv[arguments], "--block")) {
+                conflicts[3]++;
+                print_mode = 1;
+            }
+
             else {
                 printf("ERROR: unknown argument: %s\n", argv[arguments]);
                 return 3;
@@ -126,6 +140,11 @@ int main(int argc, char *argv[]) {
 
         if (fp == NULL && conflicts[0] == 0) {
             fp = fopen("sudokus.txt","w");
+        }
+
+        if (conflicts[3] > 1) {
+            printf("\nERROR: got contradicting parameters \"--block\" and \"--oneline\". Please use only ONE of these\n");
+            return 3;
         }
     }
 
@@ -159,6 +178,8 @@ int main(int argc, char *argv[]) {
         }
     }
 
+    // Startup code ends here
+
     srand(time(NULL));
     int* sudoku;
     int sudokus_per_holes[81]= {0};
@@ -188,13 +209,23 @@ int main(int argc, char *argv[]) {
                 printf("\nError allocating memory for a sudoku\n");
                 return 2;
             }
-            for (int j = 0; j < 81; j++) {
-                fprintf(fp,"%d",sudoku[j]);
+
+            if (print_mode == 0) {
+                for (int j = 0; j < 81; j++) {
+                    fprintf(fp,"%d",sudoku[j]);
+                }
+                if (numbering == 1) {
+                    fprintf(fp," #%d",holes_created);
+                }
+                fprintf(fp,"\n");
             }
-            if (numbering == 1) {
+
+            else if (print_mode == 1) {
+                fprintf(fp,"\n");
                 fprintf(fp," #%d",holes_created);
+                print_sudoku(sudoku,fp);
+                fprintf(fp,"_____________________________________");
             }
-            fprintf(fp,"\n");
             free(sudoku);
 
             sudokus_per_holes[holes_created]++;
@@ -357,20 +388,20 @@ int validate(int sudoku[], int square_index) {
 }
 
 
-void print_sudoku(int sudoku[81]) {
+void print_sudoku(int sudoku[81], FILE* fp) {
 
-    printf("\n");
+    fprintf(fp,"\n");
     for (int i = 0; i <9; i++) {
         if (i % 3 == 0) {
-            printf("\n");
+            fprintf(fp,"\n");
         }
         for (int j = 0; j <9; j++) {
             if (j % 3 == 0)
-                printf("  ");
-            printf(" %d ", sudoku[i * 9 + j]);
+                fprintf(fp,"  ");
+            fprintf(fp," %d ", sudoku[i * 9 + j]);
 
         }
-        printf("\n");
+        fprintf(fp,"\n");
     }
 }
 
