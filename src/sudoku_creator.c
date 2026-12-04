@@ -14,19 +14,19 @@ struct sudoku_struct {
     uint16_t bitfield_checks[27];
 };
 
-int solve_sudoku(int sudoku[81], int square_index);
+int solve_sudoku(struct sudoku_struct* sudoku, int square_index);
 
 int solve_sudoku_randomly(struct sudoku_struct* sudoku, int square_index);
 
-int count_solutions(int sudoku[81], int square_index);
+int count_solutions(struct sudoku_struct* sudoku, int square_index);
 
-int validate(struct sudoku_struct sudoku, int square_index);
+int validate(struct sudoku_struct* sudoku, int square_index);
 
 void print_sudoku(int sudoku[81], FILE* fp);
 
 void print_sudoku_oneline(int sudoku[81]);
 
-struct sudoku_struct create_sudoku(struct sudoku_struct* sudoku,int difficulty);
+void create_sudoku(struct sudoku_struct* sudoku,int difficulty);
 
 int failed_hole_numbers[81] = {0}; //TODO Make nicer
 int holes_created = 0;
@@ -35,7 +35,6 @@ int holes_created = 0;
 
 
 int main(int argc, char *argv[]) {
-
     FILE* fp;
     fp = fopen("sudokus.txt","r");
     unsigned int sudokus_amount = 50;
@@ -217,91 +216,79 @@ int main(int argc, char *argv[]) {
 
     int sudokus_per_holes[81]= {0};
 
-        failed_hole_numbers[55] = 0;
-        clock_t start = clock();
+    failed_hole_numbers[55] = 0;
+    clock_t start = clock();
 
-        for (int i = 1; i <= sudokus_amount; i++) {
-            printf("\r[");
-            int progress_bar_elements = (float) i / sudokus_amount * PROGRESSBAR_WIDTH;
-            int k;
-            for (k = 0; k < progress_bar_elements; k++) {
+    for (int i = 1; i <= sudokus_amount; i++) {
 
-                printf("=");
+        // Progressbar Code starts here
+
+        printf("\r[");
+        int progress_bar_elements = (float) i / sudokus_amount * PROGRESSBAR_WIDTH;
+        int k;
+        for (k = 0; k < progress_bar_elements; k++) {
+            printf("=");
+        }
+
+        for (; k < PROGRESSBAR_WIDTH; k++) {
+            printf(" ");
+        }
+        printf("]");
+        printf(" [ %.2f%% ]",  i * 100.0f / sudokus_amount  );
+        fflush(stdout);
+
+        struct sudoku_struct sudoku  = {malloc(81 * sizeof(int)), {0} };
+
+        // Progressbar Code ends here
+
+        create_sudoku(&sudoku, difficulty);
+
+        if (sudoku.sudoku_puzzle == NULL) {
+            printf("\nError allocating memory for a sudoku\n");
+            return 2;
+        }
+
+        if (print_mode == LINE_PRINTING) {
+            for (int j = 0; j < 81; j++) {
+                fprintf(fp,"%d",sudoku.sudoku_puzzle[j]);
             }
-            for (; k < PROGRESSBAR_WIDTH; k++) {
-                printf(" ");
+            if (numbering == 1) {
+                fprintf(fp," #%d",holes_created);
             }
-            printf("]");
-            printf(" [ %.2f%% ]",  i * 100.0f / sudokus_amount  );
-            fflush(stdout);
+            fprintf(fp,"\n");
+        }
 
-            struct sudoku_struct sudoku  = {malloc(81 * sizeof(int)), {0} };
-
-            if (sudoku.sudoku_puzzle == NULL) {
-                printf("\nERROR: Could not allocate memory for sudoku, terminating\n");
-                return 1;
-            }
-
-            //struct sudoku_struct sudoku_and_bitfield = create_sudoku(&sudoku, difficulty);
-            int status = solve_sudoku_randomly(&sudoku,0);
-
-            printf("%d\n",status);
-            print_sudoku(sudoku.sudoku_puzzle,fp);
-            for (int i = 0; i < 27; i++) {
-                printf("\n%x",sudoku.bitfield_checks[i]);
-            }
-            printf("\n");
-
-            return 0;
-
-            /*
-            if (sudoku_and_bitfield.sudoku_puzzle == NULL) {
-                printf("\nError allocating memory for a sudoku\n");
-                return 2;
-            }
-
-            if (print_mode == LINE_PRINTING) {
-                for (int j = 0; j < 81; j++) {
-                    fprintf(fp,"%d",sudoku_and_bitfield.sudoku_puzzle[j]);
-                }
-                if (numbering == 1) {
-                    fprintf(fp," #%d",holes_created);
-                }
+        else if (print_mode == BLOCK_PRINTING) {
+            if (numbering == 1) {
                 fprintf(fp,"\n");
+                fprintf(fp," #%d",holes_created);
             }
-
-            else if (print_mode == BLOCK_PRINTING) {
-                if (numbering == 1) {
-                    fprintf(fp,"\n");
-                    fprintf(fp," #%d",holes_created);
-                }
-                print_sudoku(sudoku_and_bitfield.sudoku_puzzle,fp);
-                fprintf(fp,"_____________________________________");
-            }
-            free(sudoku_and_bitfield.sudoku_puzzle);
-
-            sudokus_per_holes[holes_created]++;
-            holes_created = 0;
+            print_sudoku(sudoku.sudoku_puzzle,fp);
+            fprintf(fp,"_____________________________________");
         }
+        free(sudoku.sudoku_puzzle);
 
-        printf("\n\nGenerated %d sudokus, Results:\n\n",sudokus_amount);
-        for (int i = 0; i < 81; i++) {
+        sudokus_per_holes[holes_created]++;
+        holes_created = 0;
+    }
 
-            if (sudokus_per_holes[i] != 0) {
-                printf("#Holes: %d   %-5d Sudokus\n",i,sudokus_per_holes[i]);
-            }
+    printf("\n\nGenerated %d sudokus, Results:\n\n",sudokus_amount);
+    for (int i = 0; i < 81; i++) {
+
+        if (sudokus_per_holes[i] != 0) {
+            printf("#Holes: %d   %-5d Sudokus\n",i,sudokus_per_holes[i]);
         }
+    }
 
-        printf("\nAnd took %lf seconds", ((double)clock() - start) / CLOCKS_PER_SEC);
-        printf("\n= %lf seconds per created sudoku\n", ((double)clock() - start) / (sudokus_amount * CLOCKS_PER_SEC));
+    printf("\nAnd took %lf seconds", ((double)clock() - start) / CLOCKS_PER_SEC);
+    printf("\n= %lf seconds per created sudoku\n", ((double)clock() - start) / (sudokus_amount * CLOCKS_PER_SEC));
 
-*/
-        }    fclose(fp);
+    fclose(fp);
     return 0;
 }
 
-/*
-int solve_sudoku(int sudoku[81], int square_index) {
+
+int solve_sudoku(struct sudoku_struct* sudoku, int square_index) {
 
     if (square_index == 81) {
         printf("  SOLVED!\n");
@@ -311,18 +298,18 @@ int solve_sudoku(int sudoku[81], int square_index) {
     int x = square_index % 9;
     int y = square_index / 9;
 
-    if (sudoku[y * 9 + x] == 0) {
+    if (sudoku->sudoku_puzzle[y * 9 + x] == 0) {
 
         for (int i = 1; i <= 9; i++) {
 
-            sudoku[y * 9 + x] = i;
+            sudoku->sudoku_puzzle[y * 9 + x] = i;
 
             if (!validate( sudoku, square_index) ) {
                 if (!solve_sudoku(sudoku, square_index + 1))
                     return 0;
             }
         }
-        sudoku[y * 9 + x] = 0;
+        sudoku->sudoku_puzzle[y * 9 + x] = 0;
     }
     else {
         if (!solve_sudoku(sudoku, square_index + 1))
@@ -333,7 +320,7 @@ int solve_sudoku(int sudoku[81], int square_index) {
 }
 
 
-int count_solutions(int sudoku[81], int square_index) { //TODO: find better order for holes to be checked
+int count_solutions(struct sudoku_struct* sudoku, int square_index) { //TODO: find better order for holes to be checked
 
     int solutions_count = 0;
 
@@ -344,11 +331,11 @@ int count_solutions(int sudoku[81], int square_index) { //TODO: find better orde
     int x = square_index % 9;
     int y = square_index / 9;
 
-    if (sudoku[ y * 9 + x ] == 0) {
+    if (sudoku->sudoku_puzzle[ y * 9 + x ] == 0) {
 
         for (int i = 1; i <= 9; i++) {
 
-            sudoku[y * 9 + x] = i;
+            sudoku->sudoku_puzzle[y * 9 + x] = i;
             if (!validate( sudoku, square_index) ) {
                 solutions_count += count_solutions(sudoku, square_index + 1);
 
@@ -356,7 +343,7 @@ int count_solutions(int sudoku[81], int square_index) { //TODO: find better orde
                     break;
             }
         }
-        sudoku[y * 9 + x] = 0;
+        sudoku->sudoku_puzzle[y * 9 + x] = 0;
     }
 
     else {
@@ -366,7 +353,7 @@ int count_solutions(int sudoku[81], int square_index) { //TODO: find better orde
     return solutions_count;
 }
 
-*/
+
 
 int solve_sudoku_randomly(struct sudoku_struct* sudoku, int square_index) {
 
@@ -399,7 +386,7 @@ int solve_sudoku_randomly(struct sudoku_struct* sudoku, int square_index) {
 
             sudoku->sudoku_puzzle[y * 9 + x] = number_to_write_in;
 
-            if (!validate( *sudoku, square_index) ) {
+            if (!validate( sudoku, square_index) ) {
                 sudoku->bitfield_checks[x] |= (0x0001 << (number_to_write_in - 1));
                 sudoku->bitfield_checks[9 + y] |= (0x0001 << (number_to_write_in - 1));
                 sudoku->bitfield_checks[18 + x / 3 + y / 3 * 3] |= (0x0001 << (number_to_write_in - 1));
@@ -424,20 +411,20 @@ int solve_sudoku_randomly(struct sudoku_struct* sudoku, int square_index) {
 }
 
 
-int validate(struct sudoku_struct sudoku, int square_index) {
+int validate(struct sudoku_struct* sudoku, int square_index) {
 
     int x = square_index % 9;
     int y = square_index / 9;
 
-    int compare_value = sudoku.sudoku_puzzle[square_index];
+    int compare_value = sudoku->sudoku_puzzle[square_index];
 
-    if ( ( (sudoku.bitfield_checks[x] >> (compare_value - 1 ) ) & 0x0001 ) == 1)
+    if ( ( (sudoku->bitfield_checks[x] >> (compare_value - 1 ) ) & 0x0001 ) == 1)
         return 1;
 
-    if ( ( (sudoku.bitfield_checks[9 + y] >> (compare_value - 1 ) ) & 0x0001 ) == 1)
+    if ( ( (sudoku->bitfield_checks[9 + y] >> (compare_value - 1 ) ) & 0x0001 ) == 1)
         return 1;
 
-    if ( ( (sudoku.bitfield_checks[18 + x / 3 + y / 3 * 3] >> (compare_value - 1 ) ) & 0x0001 ) == 1)
+    if ( ( (sudoku->bitfield_checks[18 + x / 3 + y / 3 * 3] >> (compare_value - 1 ) ) & 0x0001 ) == 1)
         return 1;
 
     return 0;
@@ -469,8 +456,8 @@ void print_sudoku_oneline(int sudoku[81] ) {
     }
 }
 
-/*
-struct sudoku_struct create_sudoku(struct sudoku_struct* sudoku, int difficulty){
+
+void create_sudoku(struct sudoku_struct* sudoku, int difficulty){
 
     int order[81];
     for (int i = 0; i < 81; i++) {
@@ -500,7 +487,7 @@ struct sudoku_struct create_sudoku(struct sudoku_struct* sudoku, int difficulty)
         int removed_value = sudoku->sudoku_puzzle[hole_index];
         sudoku->sudoku_puzzle[hole_index] = 0;
 
-        if (count_solutions(sudoku->sudoku_puzzle,0) > 1) {
+        if (count_solutions(sudoku,0) > 1) {
             failed_holes++;
             sudoku->sudoku_puzzle[hole_index] = removed_value;
             if (difficulty < 80)
@@ -508,7 +495,7 @@ struct sudoku_struct create_sudoku(struct sudoku_struct* sudoku, int difficulty)
         }
     }
     holes_created = difficulty - failed_holes;
-    return *sudoku;
+    return;
 }
-*/
+
 
