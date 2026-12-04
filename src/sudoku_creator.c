@@ -196,7 +196,7 @@ int main(int argc, char *argv[]) {
             while (getchar() != '\n');  //Flushing buffer
         }
 
-        printf("\nHow should the sudokus be printed? In a 9x9 Block or in one Line? [b/o]? ");
+        printf("\nHow should the sudokus be printed? In a 9x9 Block or in one Line? [b/l]? ");
         char ch;
         do
             ch = getchar();
@@ -443,7 +443,6 @@ void print_sudoku_oneline(int sudoku[81] ) {
     }
 }
 
-
 void create_sudoku(struct sudoku_struct* sudoku, int difficulty){
 
     int order[81];
@@ -478,24 +477,6 @@ void create_sudoku(struct sudoku_struct* sudoku, int difficulty){
 
         int removed_value = sudoku->sudoku_puzzle[hole_index];
         edit_sudoku(sudoku,hole_index,0);
-
-
-        /*int tempus = count_solutions(sudoku,0);
-
-
-            printf("\n");
-            print_sudoku_oneline(sudoku->sudoku_puzzle);
-            printf(" >> %d <<",tempus);
-            print_sudoku(sudoku->sudoku_puzzle,fp);
-            for (int i = 0; i < 27; i++) {
-                if (i % 9 == 0) printf("\n");
-
-                printf(" %x",sudoku->bitfield_checks[i]);
-            }
-        if (tempus == 0)
-            return;
-*/
-
 
         if (count_solutions(sudoku,0) > 1) {
             failed_holes++;
