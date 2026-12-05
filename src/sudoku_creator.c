@@ -10,7 +10,7 @@
 
 
 struct sudoku_struct {
-    int* sudoku_puzzle;
+    int sudoku_puzzle[81];
     uint16_t bitfield_checks[27];
 };
 
@@ -34,9 +34,9 @@ int failed_hole_numbers[81] = {0}; //TODO Make nicer
 int holes_created = 0;
 
 
-FILE* fp;
 
 int main(int argc, char *argv[]) {
+    FILE* fp;
     fp = fopen("sudokus.txt","r");
     unsigned int sudokus_amount = 50;
     unsigned int difficulty = 81;
@@ -208,7 +208,6 @@ int main(int argc, char *argv[]) {
         else if (ch == 'l' || ch == 'L') {
             print_mode = LINE_PRINTING;
         }
-
     }
 
     // Startup code ends here
@@ -241,7 +240,7 @@ int main(int argc, char *argv[]) {
 
         // Progressbar Code ends here
 
-        struct sudoku_struct sudoku  = {malloc(81 * sizeof(int)), {0} };
+        struct sudoku_struct sudoku  = {.bitfield_checks = {0} };
 
         create_sudoku(&sudoku, difficulty);
 
@@ -268,8 +267,6 @@ int main(int argc, char *argv[]) {
             print_sudoku(sudoku.sudoku_puzzle,fp);
             fprintf(fp,"_____________________________________");
         }
-        free(sudoku.sudoku_puzzle);
-
         sudokus_per_holes[holes_created]++;
         holes_created = 0;
     }
@@ -351,7 +348,6 @@ int count_solutions(struct sudoku_struct* sudoku, int square_index) { //TODO: fi
 
     return solutions_count;
 }
-
 
 
 int solve_sudoku_randomly(struct sudoku_struct* sudoku, int square_index) {
@@ -489,7 +485,6 @@ void create_sudoku(struct sudoku_struct* sudoku, int difficulty){
     }
     holes_created = difficulty - failed_holes;
 }
-
 
 int edit_sudoku(struct sudoku_struct* sudoku, int square_index, int value) {
 
