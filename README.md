@@ -11,7 +11,7 @@ The Algorithm will always try to remove all 81 numbers from a sudoku - refilling
 4. Run the program <br> `./sudoku_creator`
 
 ## How to read the sudokus.txt file?
-The Program pastes each sodoku into a single line followed by the amount of empty cells in the corresponding puzzle after a #. The puzzles are converted row by row into the single line. 
+The Program pastes each sodoku into a single line followed by the amount of empty cells in the corresponding puzzle after a `#`. The puzzles are converted row by row into the single line (See examples.txt to see how the format looks like).
 
 ## Command line arguments
 Use the flag `--help` or `-h` for help
