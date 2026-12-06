@@ -20,7 +20,7 @@ int count_solutions_help(struct sudoku_struct* sudoku);
 
 int solve_sudoku_randomly(struct sudoku_struct* sudoku, int square_index);
 
-int count_solutions(struct sudoku_struct* sudoku, int square_index);
+int count_solutions(struct sudoku_struct sudoku, int square_index);
 
 int validate(struct sudoku_struct* sudoku, int square_index);
 
@@ -221,6 +221,8 @@ int solve_sudoku(struct sudoku_struct* sudoku, int square_index) {
 
 int count_solutions_help(struct sudoku_struct* sudoku) {
 
+    int solutions_count = 0;
+
     int least_candidates = 10;
     int least_candidates_index = -1;
 
@@ -245,7 +247,6 @@ int count_solutions_help(struct sudoku_struct* sudoku) {
     if (least_candidates_index == -1) // sudoku solved
         return 1;
 
-    int solutions_count = 0;
 
     if (sudoku->sudoku_puzzle[ least_candidates_index ] == 0) {
 
@@ -254,25 +255,30 @@ int count_solutions_help(struct sudoku_struct* sudoku) {
             if (!edit_sudoku(sudoku, least_candidates_index, i)) {
 
                 solutions_count += count_solutions_help(sudoku);
+
+                if ( solutions_count > 1)
+                    return 2;
+
                 edit_sudoku(sudoku,least_candidates_index,0);
 
-                if ( solutions_count > 2)
-                    return 2;
+
             }
         }
     }
 
     else {
         solutions_count += count_solutions_help(sudoku);
+        if (solutions_count > 1)
+            return 2;
     }
 
     return solutions_count;
 }
 
 
-int count_solutions(struct sudoku_struct* sudoku, int square_index) { //TODO: find better order for holes to be checked
+int count_solutions(struct sudoku_struct sudoku, int square_index) {
 
-    return count_solutions_help(sudoku);
+    return count_solutions_help(&sudoku);
 }
 
 
@@ -395,7 +401,7 @@ void create_sudoku(struct sudoku_struct* sudoku, int difficulty){
         int removed_value = sudoku->sudoku_puzzle[hole_index];
         edit_sudoku(sudoku,hole_index,0);
 
-        if (count_solutions(sudoku,0) > 1) {
+        if (count_solutions(*sudoku,0) > 1) {
             failed_holes++;
             edit_sudoku(sudoku,hole_index,removed_value);
 
