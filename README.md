@@ -15,8 +15,8 @@ I let the program create 100,000 Sudokus with the following results <br>
 
 ### Results
 - **Sudokus Created** : 100,000
-- **Time spent total** : ~1h (3800 seconds)
-- **Sudoku throughput** : ~25 Sudokus / second 
+- **Time spent total** : ~22 Minutes (1333 Seconds)
+- **Sudoku throughput** : ~75 Sudokus / second 
 
 ### Clue Distribution
 
