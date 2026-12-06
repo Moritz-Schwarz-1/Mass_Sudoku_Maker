@@ -4,7 +4,7 @@ The program will create a number of sudokus specified by the user and store it i
 The Algorithm will always try to remove as many numbers as possible (making sure each sudoku still has got only ONE unique solution). If the uniqueness is lost after a removal, the hole is refilled and the algorithm goes on to the next square.
 
 ## Benchmark
-I let the program create 1000 Sudokus with the following results <br>
+I let the program create 100,000 Sudokus with the following results <br>
 
 ### Test environment <br>
 - **Processor** : AMD Ryzen 5 7535HS
