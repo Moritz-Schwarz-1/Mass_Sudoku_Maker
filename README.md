@@ -1,6 +1,6 @@
 # Mass Sudoku Creator
 ## About
-This is a sudoku mass producer its only goal is to... well mass produce sudokus. <br>
+This is a sudoku mass producer. Its only goal is to... well mass produce sudokus. <br>
 The program will create a number of sudokus specified by the user and store it in `sudokus.txt` (see examples.txt for format style).
 The Algorithm will always try to remove as many numbers as possible (making sure each sudoku still has got only ONE unique solution). If the uniqueness is lost after a removal, the hole is refilled and the algorithm goes on to the next square.
 
