@@ -261,7 +261,6 @@ int count_solutions_help(struct sudoku_struct* sudoku) {
 
                 edit_sudoku(sudoku,least_candidates_index,0);
 
-
             }
         }
     }
@@ -420,14 +419,21 @@ int edit_sudoku(struct sudoku_struct* sudoku, int square_index, int value) {
 
     if (value != 0) {
 
-        if ( ( (sudoku->bitfield_checks[x] >> (value - 1 ) ) & 0x0001 ) == 1)
+       uint16_t temp = sudoku->bitfield_checks[x] |
+                        sudoku->bitfield_checks[9 + y] |
+                        sudoku->bitfield_checks[18 + x / 3 + y / 3 * 3];
+
+        if (temp >> (value - 1) & 0x0001)
+            return 1;
+
+       /* if ( ( (sudoku->bitfield_checks[x] >> (value - 1 ) ) & 0x0001 ) == 1)
             return 1;
 
         if ( ( (sudoku->bitfield_checks[9 + y] >> (value - 1 ) ) & 0x0001 ) == 1)
             return 1;
 
         if ( ( (sudoku->bitfield_checks[18 + x / 3 + y / 3 * 3] >> (value - 1 ) ) & 0x0001 ) == 1)
-            return 1;
+            return 1;*/
 
         sudoku->sudoku_puzzle[square_index] = value;
         sudoku->bitfield_checks[x] |= (0x0001 << (value - 1));
@@ -442,7 +448,6 @@ int edit_sudoku(struct sudoku_struct* sudoku, int square_index, int value) {
         sudoku->bitfield_checks[9 + y] &=  ~(0x0001 << (temp - 1));
         sudoku->bitfield_checks[18 + x / 3 + y / 3 * 3] &= ~(0x0001 << (temp - 1));
     }
-
     return 0;
 }
 
