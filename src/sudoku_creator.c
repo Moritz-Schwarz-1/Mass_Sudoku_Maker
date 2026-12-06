@@ -54,7 +54,7 @@ int main(int argc, char *argv[]) {
     int init_status = read_parameters(argc, argv);
     if (init_status == 1) // -h flag
         return 0;
-    else if (init_status)
+    if (init_status)
         return init_status;
 
     srand(time(NULL));
@@ -494,7 +494,7 @@ int read_parameters(int argc, char* argv[]) {
             }
 
             else if (!strcmp( argv[arguments], "--set-max-diff") ) {
-                if (++arguments > argc) {
+                if (++arguments >= argc) {
                     printf("ERROR: \"--set-max-diff didnt get a parameter\"\n");
                     return 3;
                 }
@@ -515,13 +515,14 @@ int read_parameters(int argc, char* argv[]) {
             }
 
             else if (!strcmp( argv[arguments], "--set-amount") ) {
-                if (++arguments > argc) {
+                if (++arguments >= argc) {
                     printf("ERROR: \"--set-amount didnt get a parameter\"\n");
                     return 3;
                 }
                 conflicts[AMOUNT]++;
 
                 sudokus_amount = atoi(argv[arguments]);
+
                 if ((int) sudokus_amount <= 0) {
                     printf("ERROR: got invalid value for \"--set-amount\"\n");
                     return 3;
