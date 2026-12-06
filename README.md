@@ -12,7 +12,13 @@ The Algorithm will always try to remove all 81 numbers from a sudoku - refilling
 - **Compiler** gcc 16.2.1
 
 For 1000 Sudokus, the generator took about 40 seconds. <br>
-roughly 80% of the sudokus had 55 - 58 removed numbers, another 10% had less, 24 sudokus had 59 holes and 4 sudokus had 60 holes.
+**Clue Distribution**
+
+- **28 - 26 Clues** : 163 Sudokus
+- **25 - 23 Clues** : 809 Sudokus
+- **22 Clues**      : 24 Sudokus
+- **21 Clues**      : 4 Sudokus 
+
   
 
 ## Getting started
