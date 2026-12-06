@@ -1,4 +1,4 @@
-# Mass Sudoku Creator
+# Sudoku Mass Producer
 ## About
 This is a sudoku mass producer. Its only goal is to... well mass produce sudokus. <br>
 The program will create a number of sudokus specified by the user and store it in `sudokus.txt` (see examples.txt for format style).
@@ -39,7 +39,7 @@ _Please note that these results (especially the times) are machine depended. Whi
 4. Run the program <br> `./sudoku_creator`
 
 ## How to read the sudokus.txt file?
-The Program pastes each sodoku into a single line followed by the amount of empty cells in the corresponding puzzle after a `#`. The puzzles are converted row by row into the single line (See examples.txt to see how the format looks like).
+The Program pastes each sudoku into a single line followed by the amount of empty cells in the corresponding puzzle after a `#`. The puzzles are converted row by row into the single line (See examples.txt to see how the format looks like).
 
 ## Usage
 The Program can be executed in two different ways. 
@@ -47,7 +47,7 @@ The Program can be executed in two different ways.
 2. `./sudoku_creator [Flags...]` skips this menu and starts generating the sudokus directly. Execute `./sudoku_creator -h` to list all flags and their usage.
 
 ## How the algorithm works
-The algorithm starts by creating a randomly solved sudoku. It them tries to remove n numbers in a random order (where n = 81 if unspecified or max-diff). <br>
+The algorithm starts by creating a randomly solved sudoku. It then tries to remove n numbers in a random order (where n = 81 if unspecified or max-diff). <br>
 Removing a number does:
 1. Replace the currently stored number in the square with a 0.
 2. Check whether the sudoku still has got only one solution.
