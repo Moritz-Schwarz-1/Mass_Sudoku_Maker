@@ -23,7 +23,7 @@ The Algorithm will always try to remove all 81 numbers from a sudoku - refilling
 - **22 Clues**      : 24 Sudokus
 - **21 Clues**      : 4 Sudokus 
 
-  
+_Please note that these results are machine depended. Results may differ from mine!_
 
 ## Getting started
 1. Clone this repo into your desired directory <br> `git clone <repository-url> <destination>`
