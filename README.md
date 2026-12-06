@@ -1,15 +1,17 @@
 # Sudoku_Creator
 ## About
-This is a small project to sharpen my C skills. 
-The program will create a number of sudokus specified by the user and store it in `sudokus.txt` in the same ways as in `examples.txt`.
-The Algorithm will always try to remove all 81 numbers from a sudoku - refilling the hole if uniqueness is lost - to make the puzzles as challenging as possible.
+The program will create a number of sudokus specified by the user and store it in `sudokus.txt` (see examples.txt for format style).
+The Algorithm will always try to remove as many numbers as possible (making sure each sudoku still has got only ONE unique solution). If the uniqueness is lost after a removal, the hole is refilled and the algorithm goes on to the next square.
 
 ## Benchmark
+I let the program create 1000 Sudokus with the following results <br>
+
 ### Test environment <br>
 - **Processor** : AMD Ryzen 5 7535HS
 - **Memory** : 16 GB DDR5 RAM
 - **OS** : Fedora Linux 44 (KDE)
 - **Compiler** : gcc 16.2.1
+- **Compiler Flags** : -O2
 
 ### Results
 - **Sudokus Created** : 1000
@@ -23,7 +25,7 @@ The Algorithm will always try to remove all 81 numbers from a sudoku - refilling
 - **22 Clues**      : 24 Sudokus
 - **21 Clues**      : 4 Sudokus 
 
-_Please note that these results are machine depended. Results may differ from mine!_
+_Please note that these results (especially the times) are machine depended. While you can roughly expect roughly the same clue distributions, the time spent may differ!_
 
 ## Getting started
 1. Clone this repo into your desired directory <br> `git clone <repository-url> <destination>`
