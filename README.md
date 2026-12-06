@@ -25,7 +25,7 @@ I let the program create 1000 Sudokus with the following results <br>
 - **22 Clues**      : 24 Sudokus
 - **21 Clues**      : 4 Sudokus 
 
-_Please note that these results (especially the times) are machine depended. While you can roughly expect roughly the same clue distributions, the time spent may differ!_
+_Please note that these results (especially the times) are machine depended. While you can expect roughly the same clue distributions, the time spent may differ!_
 
 ## Getting started
 1. Clone this repo into your desired directory <br> `git clone <repository-url> <destination>`
