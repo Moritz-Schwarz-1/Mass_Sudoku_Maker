@@ -11,7 +11,7 @@ I let the program create 100,000 Sudokus with the following results <br>
 - **Memory** : 16 GB DDR5 RAM
 - **OS** : Fedora Linux 44 (KDE)
 - **Compiler** : gcc 16.2.1
-- **Compiler Flags** : -O2
+- **Compiler Flags** : -O3
 
 ### Results
 - **Sudokus Created** : 100,000
