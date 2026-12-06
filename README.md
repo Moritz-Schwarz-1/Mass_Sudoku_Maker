@@ -5,14 +5,18 @@ The program will create a number of sudokus specified by the user and store it i
 The Algorithm will always try to remove all 81 numbers from a sudoku - refilling the hole if uniqueness is lost - to make the puzzles as challenging as possible.
 
 ## Benchmark
-**Test environment** <br>
-- **Processor** AMD Ryzen 5 7535HS
-- **Memory** 16 GB DDR5 RAM
-- **OS** Fedora Linux 44 (KDE)
-- **Compiler** gcc 16.2.1
+### Test environment <br>
+- **Processor** : AMD Ryzen 5 7535HS
+- **Memory** : 16 GB DDR5 RAM
+- **OS** : Fedora Linux 44 (KDE)
+- **Compiler** : gcc 16.2.1
 
-For 1000 Sudokus, the generator took about 40 seconds. <br>
-**Clue Distribution**
+### Results
+- **Sudokus Created** : 1000
+- **Time spent total** : ~40 seconds
+- **Sudoku throughput** : ~25 Sudokus / second 
+
+### Clue Distribution
 
 - **28 - 26 Clues** : 163 Sudokus
 - **25 - 23 Clues** : 809 Sudokus
