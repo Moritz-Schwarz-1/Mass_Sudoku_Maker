@@ -34,194 +34,32 @@ int edit_sudoku(struct sudoku_struct* sudoku, int square_index, int value);
 
 int count_set_bits(uint16_t num);
 
+int read_parameters(int argc, char* argv[]);
+
 int failed_hole_numbers[81] = {0}; //TODO Make nicer
 int holes_created = 0;
 
-clock_t start;
+FILE* fp;
+unsigned int sudokus_amount = 50;
+int difficulty = 81;
+
+int numbering = 1; // determines whether #XX follows sudokus
+int print_mode = LINE_PRINTING;
 
 int main(int argc, char *argv[]) {
-    FILE* fp;
+
     fp = fopen("sudokus.txt","r");
-    unsigned int sudokus_amount = 50;
-    unsigned int difficulty = 81;
-    int numbering = 1; // determines whether #XX follows sudokus
-    int print_mode = LINE_PRINTING;
 
-    if (argc > 1) {
-        enum conflicts {APPEND, REPLACE, MAX_DIFF, AMOUNT, NO_NUMBERING, ONELINE, BLOCK};
-        int conflicts[7] = {}; // Keep track of conflicting arguments
-
-        for (int arguments = 1; arguments < argc; arguments++) {
-            // Reading argv[]
-
-            if (!strcmp( argv[arguments], "--append" ) ) {
-                fp = fopen("sudokus.txt","a");
-                conflicts[APPEND]++;
-            }
-
-            else if (!strcmp( argv[arguments], "--replace")) {
-                fp = fopen("sudokus.txt","w");
-                conflicts[REPLACE]++;
-            }
-
-            else if (!strcmp( argv[arguments], "--help") || !strcmp( argv[arguments], "-h")) {
-                printf("\nSyntax: ./sudoku_creator [Flags,...]\n"
-                       "If no flags are given, the program will ask the user for the desired parameters (like difficulty and amount) using terminal inputs.\n"
-                       "\nFlags:\n"
-                       "if sudokus.txt already exists, specify ONE of:\n"
-                       "--append : append sudokus.txt.\n"
-                       "--replace : delete contents of sudokus.txt.\n"
-                       "\n"
-                       "--set-max-diff [VALUE] : sets how many numbers the creator tries to remove. Accepts nonnegative integers and truncates them to 81 if too big. (Default: 81)\n"
-                       "--set-amount [VALUE] : sets how many sudokus should be created. Accepts nonnegative integers. (Default: 50)\n"
-                       "\n"
-                       "--no-numbering : Disables the #XX after the sudokus in sudokus.txt, which stores the difficulty of a sudoku.\n"
-                       "--oneline : prints sudokus in one line\n"
-                       "--block : prints sudokus in a 9x9 grid\n"
-                       "\n"
-                       "--help or -h : lists all Flags\n"
-                       "");
-                return 0;
-            }
-
-            else if (!strcmp( argv[arguments], "--set-max-diff") ) {
-                if (++arguments > argc) {
-                    printf("ERROR: \"--set-max-diff didnt get a parameter\"\n");
-                    return 3;
-                }
-
-                conflicts[MAX_DIFF]++;
-
-                difficulty = atoi(argv[arguments]);
-                if ( (int) difficulty < 0) {
-                    printf("ERROR: got invalid value for \"--set-max-diff\"\n");
-                    return 3;
-                }
-                if (difficulty > 81) {
-                    printf("WARNING: got difficulty > 81, truncating it down to 81\n");
-                    difficulty = 81;
-                }
-                if (difficulty == 0)
-                    printf("WARNING: got difficulty == 0 (creating solved sudokus), if this is not wanted, specify a parameter!\n");
-            }
-
-            else if (!strcmp( argv[arguments], "--set-amount") ) {
-                if (++arguments > argc) {
-                    printf("ERROR: \"--set-amount didnt get a parameter\"\n");
-                    return 3;
-                }
-                conflicts[AMOUNT]++;
-
-                sudokus_amount = atoi(argv[arguments]);
-                if ((int) sudokus_amount <= 0) {
-                    printf("ERROR: got invalid value for \"--set-amount\"\n");
-                    return 3;
-                }
-            }
-
-            else if (!strcmp( argv[arguments], "--no-numbering")) {
-                numbering = 0;
-            }
-
-            else if (!strcmp( argv[arguments], "--oneline")) {
-                conflicts[ONELINE]++;
-                print_mode = LINE_PRINTING;
-            }
-
-            else if (!strcmp (argv[arguments], "--block")) {
-                conflicts[BLOCK]++;
-                print_mode = BLOCK_PRINTING;
-            }
-
-            else {
-                printf("ERROR: unknown argument: %s\n", argv[arguments]);
-                return 3;
-            }
-        }
-
-        // Check if conflict
-
-        if (conflicts[APPEND] > 0 && conflicts[REPLACE] > 0) {
-            printf("ERROR: got contradicting arguments \"--replace\" and \"--append\"\n");
-            return 3;
-        }
-        if (conflicts[MAX_DIFF] > 1) {
-            printf("ERROR: got contradicting parameters for \"--set-max-diff\"\n");
-            return 3;
-        }
-        if (conflicts[AMOUNT] > 1) {
-            printf("ERROR: got contradicting parameters for \"-set-amount\"\n");
-            return 3;
-        }
-
-        if (fp != NULL && conflicts[APPEND] == 0 && conflicts[REPLACE == 0]) {
-            printf("\nERROR: sudokus.txt already exists. use \"--append\" or \"--replace\" to specify what to do!\n");
-            return 3;
-        }
-
-        if (conflicts[BLOCK] > 0 && conflicts[ONELINE] > 0) {
-            printf("\nERROR: got contradicting parameters \"--block\" and \"--oneline\". Please use only ONE of these.\n");
-            return 3;
-        }
-
-        // Conflict check ends here
-
-        if (fp == NULL && conflicts[REPLACE] == 0) {
-            fp = fopen("sudokus.txt","w"); // Create sudokus.txt if it doesn't exist
-        }
-
-    }
-
-    else { // User prompting in terminal for parameters
-        if (fp != NULL) {
-            char ch;
-            printf("sudokus.txt already exists in this directory. The creator will write content into this file. Is this ok? [y/n]? ");
-            do
-                ch = getchar();
-            while (ch != 'y' && ch != 'Y' && ch != 'n' && ch != 'N');
-
-            if (ch == 'n' || ch == 'N') {
-                printf("File access denied, terminating program.\n");
-                return 1;
-            }
-        }
-
-        fclose(fp);
-        fp = fopen("sudokus.txt","a");
-
-        if (fp == NULL) {
-            printf("Error opening sudokus.txt\n");
-            return 1;
-        }
-
-        printf("\nHow many Sudokus should be created?: ");
-        while (scanf("%d",&sudokus_amount) == 0) {
-            printf("Invalid input! Please Enter a valid Number: ");
-            while (getchar() != '\n');  //Flushing buffer
-        }
-
-        printf("\nHow should the sudokus be printed? In a 9x9 Block or in one Line? [b/l]? ");
-        char ch;
-        do
-            ch = getchar();
-        while (ch != 'b' && ch != 'B' && ch != 'l' && ch != 'L');
-
-        if (ch == 'b' || ch == 'B') {
-            print_mode = BLOCK_PRINTING;
-        }
-        else if (ch == 'l' || ch == 'L') {
-            print_mode = LINE_PRINTING;
-        }
-    }
-
-    // Startup code ends here
+    int init_status = read_parameters(argc, argv);
+    if (init_status)
+        return init_status;
 
     srand(time(NULL));
 
     int sudokus_per_holes[81]= {0};
 
     //failed_hole_numbers[55] = 0;
-    start = clock();
+    clock_t start = clock();
 
     for (int i = 1; i <= sudokus_amount; i++) {
 
@@ -246,22 +84,7 @@ int main(int argc, char *argv[]) {
 
         struct sudoku_struct sudoku  = {.bitfield_checks = {0} };
 
-       /* solve_sudoku_randomly(&sudoku,0);
-        printf("\n");
-        edit_sudoku(&sudoku,0,0);
-        edit_sudoku(&sudoku,1,0);
-        edit_sudoku(&sudoku,2,0);
-        edit_sudoku(&sudoku,70,0);
-        print_sudoku(sudoku.sudoku_puzzle,fp);
-
-        printf("%d",count_solutions(&sudoku,0));*/
-
         create_sudoku(&sudoku, difficulty);
-
-        if (sudoku.sudoku_puzzle == NULL) {
-            printf("\nError allocating memory for a sudoku\n");
-            return 2;
-        }
 
         if (print_mode == LINE_PRINTING) {
             for (int j = 0; j < 81; j++) {
@@ -348,7 +171,6 @@ int count_solutions_help(struct sudoku_struct* sudoku) {
         uint16_t allowed_number = ( sudoku->bitfield_checks[x] |
                                     sudoku->bitfield_checks[9 + y] |
                                     sudoku->bitfield_checks[18 + x / 3 + y / 3 * 3] );
-
 
         if ( 9 - count_set_bits(allowed_number) < least_candidates ) {
             least_candidates = 9 - count_set_bits(allowed_number);
@@ -502,11 +324,6 @@ void create_sudoku(struct sudoku_struct* sudoku, int difficulty){
 
     solve_sudoku_randomly(sudoku,0);
 
-    /*print_sudoku(sudoku->sudoku_puzzle,fp);
-    for (int i = 0; i < 27; i++) {
-        printf("\n%x",sudoku->bitfield_checks[i]);
-    }*/
-
     for (int i = 0; i < difficulty; i++) {
         hole_index = order[i];
 
@@ -567,4 +384,176 @@ int count_set_bits(uint16_t num)
         count++;
     }
     return count;
+}
+
+int read_parameters(int argc, char* argv[]) {
+    if (argc > 1) {
+        enum conflicts {APPEND, REPLACE, MAX_DIFF, AMOUNT, NO_NUMBERING, ONELINE, BLOCK};
+        int conflicts[7] = {}; // Keep track of conflicting arguments
+
+        for (int arguments = 1; arguments < argc; arguments++) {
+            // Reading argv[]
+
+            if (!strcmp( argv[arguments], "--append" ) ) {
+                fp = fopen("sudokus.txt","a");
+                conflicts[APPEND]++;
+            }
+
+            else if (!strcmp( argv[arguments], "--replace")) {
+                fp = fopen("sudokus.txt","w");
+                conflicts[REPLACE]++;
+            }
+
+            else if (!strcmp( argv[arguments], "--help") || !strcmp( argv[arguments], "-h")) {
+                printf("\nSyntax: ./sudoku_creator [Flags,...]\n"
+                       "If no flags are given, the program will ask the user for the desired parameters (like difficulty and amount) using terminal inputs.\n"
+                       "\nFlags:\n"
+                       "if sudokus.txt already exists, specify ONE of:\n"
+                       "--append : append sudokus.txt.\n"
+                       "--replace : delete contents of sudokus.txt.\n"
+                       "\n"
+                       "--set-max-diff [VALUE] : sets how many numbers the creator tries to remove. Accepts nonnegative integers and truncates them to 81 if too big. (Default: 81)\n"
+                       "--set-amount [VALUE] : sets how many sudokus should be created. Accepts nonnegative integers. (Default: 50)\n"
+                       "\n"
+                       "--no-numbering : Disables the #XX after the sudokus in sudokus.txt, which stores the difficulty of a sudoku.\n"
+                       "--oneline : prints sudokus in one line\n"
+                       "--block : prints sudokus in a 9x9 grid\n"
+                       "\n"
+                       "--help or -h : lists all Flags\n"
+                       "");
+                return 0;
+            }
+
+            else if (!strcmp( argv[arguments], "--set-max-diff") ) {
+                if (++arguments > argc) {
+                    printf("ERROR: \"--set-max-diff didnt get a parameter\"\n");
+                    return 3;
+                }
+
+                conflicts[MAX_DIFF]++;
+
+                difficulty = atoi(argv[arguments]);
+                if ( difficulty < 0) {
+                    printf("ERROR: got invalid value for \"--set-max-diff\"\n");
+                    return 3;
+                }
+                if (difficulty > 81) {
+                    printf("WARNING: got difficulty > 81, truncating it down to 81\n");
+                    difficulty = 81;
+                }
+                if (difficulty == 0)
+                    printf("WARNING: got difficulty == 0 (creating solved sudokus), if this is not wanted, specify a parameter!\n");
+            }
+
+            else if (!strcmp( argv[arguments], "--set-amount") ) {
+                if (++arguments > argc) {
+                    printf("ERROR: \"--set-amount didnt get a parameter\"\n");
+                    return 3;
+                }
+                conflicts[AMOUNT]++;
+
+                sudokus_amount = atoi(argv[arguments]);
+                if ((int) sudokus_amount <= 0) {
+                    printf("ERROR: got invalid value for \"--set-amount\"\n");
+                    return 3;
+                }
+            }
+
+            else if (!strcmp( argv[arguments], "--no-numbering")) {
+                numbering = 0;
+            }
+
+            else if (!strcmp( argv[arguments], "--oneline")) {
+                conflicts[ONELINE]++;
+                print_mode = LINE_PRINTING;
+            }
+
+            else if (!strcmp (argv[arguments], "--block")) {
+                conflicts[BLOCK]++;
+                print_mode = BLOCK_PRINTING;
+            }
+
+            else {
+                printf("ERROR: unknown argument: %s\n", argv[arguments]);
+                return 3;
+            }
+        }
+
+        // Check if conflict
+
+        if (conflicts[APPEND] > 0 && conflicts[REPLACE] > 0) {
+            printf("ERROR: got contradicting arguments \"--replace\" and \"--append\"\n");
+            return 3;
+        }
+        if (conflicts[MAX_DIFF] > 1) {
+            printf("ERROR: got contradicting parameters for \"--set-max-diff\"\n");
+            return 3;
+        }
+        if (conflicts[AMOUNT] > 1) {
+            printf("ERROR: got contradicting parameters for \"-set-amount\"\n");
+            return 3;
+        }
+
+        if (fp != NULL && conflicts[APPEND] == 0 && conflicts[REPLACE == 0]) {
+            printf("\nERROR: sudokus.txt already exists. use \"--append\" or \"--replace\" to specify what to do!\n");
+            return 3;
+        }
+
+        if (conflicts[BLOCK] > 0 && conflicts[ONELINE] > 0) {
+            printf("\nERROR: got contradicting parameters \"--block\" and \"--oneline\". Please use only ONE of these.\n");
+            return 3;
+        }
+
+        // Conflict check ends here
+
+        if (fp == NULL && conflicts[REPLACE] == 0) {
+            fp = fopen("sudokus.txt","w"); // Create sudokus.txt if it doesn't exist
+        }
+
+    }
+
+    else { // User prompting in terminal for parameters
+        if (fp != NULL) {
+            char ch;
+            printf("sudokus.txt already exists in this directory. The creator will write content into this file. Is this ok? [y/n]? ");
+            do
+                ch = getchar();
+            while (ch != 'y' && ch != 'Y' && ch != 'n' && ch != 'N');
+
+            if (ch == 'n' || ch == 'N') {
+                printf("File access denied, terminating program.\n");
+                return 1;
+            }
+        }
+
+        fclose(fp);
+        fp = fopen("sudokus.txt","a");
+
+        if (fp == NULL) {
+            printf("Error opening sudokus.txt\n");
+            return 1;
+        }
+
+        printf("\nHow many Sudokus should be created?: ");
+        while (scanf("%d",&sudokus_amount) == 0) {
+            printf("Invalid input! Please Enter a valid Number: ");
+            while (getchar() != '\n');  //Flushing buffer
+        }
+
+        printf("\nHow should the sudokus be printed? In a 9x9 Block or in one Line? [b/l]? ");
+        char ch;
+        do
+            ch = getchar();
+        while (ch != 'b' && ch != 'B' && ch != 'l' && ch != 'L');
+
+        if (ch == 'b' || ch == 'B') {
+            print_mode = BLOCK_PRINTING;
+        }
+        else if (ch == 'l' || ch == 'L') {
+            print_mode = LINE_PRINTING;
+        }
+    }
+
+    return 0;
+
 }
