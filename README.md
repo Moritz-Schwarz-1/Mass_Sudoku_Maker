@@ -14,16 +14,20 @@ I let the program create 1000 Sudokus with the following results <br>
 - **Compiler Flags** : -O2
 
 ### Results
-- **Sudokus Created** : 1000
-- **Time spent total** : ~40 seconds
+- **Sudokus Created** : 100,000
+- **Time spent total** : ~1h (3800 seconds)
 - **Sudoku throughput** : ~25 Sudokus / second 
 
 ### Clue Distribution
 
-- **28 - 26 Clues** : 163 Sudokus
-- **25 - 23 Clues** : 809 Sudokus
-- **22 Clues**      : 24 Sudokus
-- **21 Clues**      : 4 Sudokus 
+- **29 Clues** : 0.01% of Sudokus
+- **28 - 26 Clues** : 15% of Sudokus
+- **25 - 23 Clues** : 81% of Sudokus
+- **22 Clues**      : 3.3% of Sudokus
+- **21 Clues**      : 0.2% of Sudokus
+- **20 Clues** : 0.005% of Sudokus
+
+  (Percentages were rounded so they don't add up to 100%)
 
 _Please note that these results (especially the times) are machine depended. While you can expect roughly the same clue distributions, the time spent may differ!_
 
