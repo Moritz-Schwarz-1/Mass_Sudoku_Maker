@@ -42,6 +42,7 @@ int holes_created = 0;
 FILE* fp;
 unsigned int sudokus_amount = 50;
 int difficulty = 81;
+int print_time_stamps = 0;
 
 int numbering = 1; // determines whether #XX follows sudokus
 int print_mode = LINE_PRINTING;
@@ -51,7 +52,9 @@ int main(int argc, char *argv[]) {
     fp = fopen("sudokus.txt","r");
 
     int init_status = read_parameters(argc, argv);
-    if (init_status)
+    if (init_status == 1) // -h flag
+        return 0;
+    else if (init_status)
         return init_status;
 
     srand(time(NULL));
@@ -60,6 +63,8 @@ int main(int argc, char *argv[]) {
 
     //failed_hole_numbers[55] = 0;
     clock_t start = clock();
+
+    int time_groups[40] = {};
 
     for (int i = 1; i <= sudokus_amount; i++) {
 
@@ -84,7 +89,32 @@ int main(int argc, char *argv[]) {
 
         struct sudoku_struct sudoku  = {.bitfield_checks = {0} };
 
-        create_sudoku(&sudoku, difficulty);
+        if (print_time_stamps) {
+            time_t sudoku_timee = clock();
+            create_sudoku(&sudoku, difficulty);
+            sudoku_timee = clock() - sudoku_timee;
+            double sudoku_time = (double) sudoku_timee / CLOCKS_PER_SEC;
+
+            for (int time_interval = 1; time_interval <= 9; time_interval++) {
+                if (  sudoku_time < 0.001 * time_interval)
+                    time_groups[time_interval - 1]++;
+            }
+            for (int time_interval = 1; time_interval <= 9; time_interval++) {
+                if ( sudoku_time < 0.01 * time_interval)
+                    time_groups[time_interval + 8]++;
+            }
+            for (int time_interval = 1; time_interval <= 9; time_interval++) {
+                if ( sudoku_time < 0.1 * time_interval)
+                    time_groups[time_interval + 17]++;
+            }
+            for (int time_interval = 1; time_interval <= 9; time_interval++) {
+                if ( sudoku_time < 1.0 * time_interval)
+                    time_groups[time_interval + 26]++;
+            }
+        }
+
+        else
+            create_sudoku(&sudoku, difficulty);
 
         if (print_mode == LINE_PRINTING) {
             for (int j = 0; j < 81; j++) {
@@ -100,13 +130,17 @@ int main(int argc, char *argv[]) {
             if (numbering == 1) {
                 fprintf(fp,"\n");
                 fprintf(fp," #%d",holes_created);
+
             }
             print_sudoku(sudoku.sudoku_puzzle,fp);
             fprintf(fp,"_____________________________________");
         }
         sudokus_per_holes[holes_created]++;
         holes_created = 0;
+
+
     }
+
 
     printf("\n\nGenerated %d sudokus, Results:\n\n",sudokus_amount);
     for (int i = 0; i < 81; i++) {
@@ -118,6 +152,23 @@ int main(int argc, char *argv[]) {
 
     printf("\nAnd took %lf seconds", ((double)clock() - start) / CLOCKS_PER_SEC);
     printf("\n= %lf seconds per created sudoku\n", ((double)clock() - start) / (sudokus_amount * CLOCKS_PER_SEC));
+
+
+    if (print_time_stamps) {
+        for (int time_interval = 1; time_interval <= 9; time_interval++) {
+            printf("\nUnder %5.3f seconds: %7f %%", 0.001 * time_interval, time_groups[time_interval - 1] / (double)sudokus_amount * 100);
+        }
+        for (int time_interval = 1; time_interval <= 9; time_interval++) {
+            printf("\nUnder %5.2f seconds: %7f %%", 0.01 * time_interval, time_groups[time_interval + 8] / (double)sudokus_amount * 100);
+        }
+        for (int time_interval = 1; time_interval <= 9; time_interval++) {
+            printf("\nUnder %5.1f seconds: %7f %%", 0.1 * time_interval, time_groups[time_interval + 17] / (double)sudokus_amount * 100) ;
+        }
+        for (int time_interval = 1; time_interval <= 9; time_interval++) {
+            printf("\nUnder %5.1f seconds: %7f %%", 1.0 * time_interval, time_groups[time_interval + 26] / (double)sudokus_amount * 100);
+        }
+        printf("\n");
+    }
 
     fclose(fp);
     return 0;
@@ -405,23 +456,28 @@ int read_parameters(int argc, char* argv[]) {
             }
 
             else if (!strcmp( argv[arguments], "--help") || !strcmp( argv[arguments], "-h")) {
-                printf("\nSyntax: ./sudoku_creator [Flags,...]\n"
+                printf("\nUsage:\n ./sudoku_creator [Flags,...]\n"
                        "If no flags are given, the program will ask the user for the desired parameters (like difficulty and amount) using terminal inputs.\n"
-                       "\nFlags:\n"
+                       "\nFlags\n"
+                       "\n"
                        "if sudokus.txt already exists, specify ONE of:\n"
                        "--append : append sudokus.txt.\n"
                        "--replace : delete contents of sudokus.txt.\n"
                        "\n"
+                       "\nConfigure Sudokus\n"
                        "--set-max-diff [VALUE] : sets how many numbers the creator tries to remove. Accepts nonnegative integers and truncates them to 81 if too big. (Default: 81)\n"
                        "--set-amount [VALUE] : sets how many sudokus should be created. Accepts nonnegative integers. (Default: 50)\n"
                        "\n"
+                       "\n"
+                       "Configure Output\n"
                        "--no-numbering : Disables the #XX after the sudokus in sudokus.txt, which stores the difficulty of a sudoku.\n"
                        "--oneline : prints sudokus in one line\n"
                        "--block : prints sudokus in a 9x9 grid\n"
+                       "--print-times : prints more detailed information about sudoku creating times\n"
                        "\n"
                        "--help or -h : lists all Flags\n"
                        "");
-                return 0;
+                return 1;
             }
 
             else if (!strcmp( argv[arguments], "--set-max-diff") ) {
@@ -471,6 +527,10 @@ int read_parameters(int argc, char* argv[]) {
             else if (!strcmp (argv[arguments], "--block")) {
                 conflicts[BLOCK]++;
                 print_mode = BLOCK_PRINTING;
+            }
+
+            else if (!strcmp (argv[arguments], "--print-times")) {
+                print_time_stamps = 1;
             }
 
             else {
