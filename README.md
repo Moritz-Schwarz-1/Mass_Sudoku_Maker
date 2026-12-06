@@ -36,8 +36,17 @@ _Please note that these results (especially the times) are machine depended. Whi
 ## How to read the sudokus.txt file?
 The Program pastes each sodoku into a single line followed by the amount of empty cells in the corresponding puzzle after a `#`. The puzzles are converted row by row into the single line (See examples.txt to see how the format looks like).
 
-## Command line arguments
-Use the flag `--help` or `-h` for help
+## Usage
+The Program can be executed in two different ways. 
+1. `./sudoku_creator` (without any flags) starts a guided series of prompts in the terminal to get the parameters (like the amount of sudokus). <br>
+2. `./sudoku_creator [Flags...]` skips this menu and starts generating the sudokus directly. Execute `./sudoku_creator -h` to list all flags and their usage.
+
+## How the algorithm works
+The algorithm starts by creating a randomly solved sudoku. It them tries to remove n numbers in a random order (where n = 81 if unspecified or max-diff). <br>
+Removing a number does:
+1. Replace the currently stored number in the square with a 0.
+2. Check whether the sudoku still has got only one solution.
+3. If there is still only one solution, keep the hole, otherwise refill it.
 
 ## Requirements
 
